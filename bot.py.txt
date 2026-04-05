@@ -1,0 +1,46 @@
+import telebot
+from telebot import types
+
+TOKEN = "8583086834:AAEzttyBTqqQ31MLfTWoXTukUa5nltPkIVQ"   # ← Será preenchido no Railway
+
+bot = telebot.TeleBot(TOKEN)
+
+@bot.message_handler(commands=['start'])
+def start(message):
+    markup = types.ReplyKeyboardMarkup(row_width=2, resize_keyboard=True)
+    
+    buttons = [
+        "CPF", "NOME", "TELEFONE", "PLACA",
+        "CEP", "CHASSI", "CNH", "CNS",
+        "EMAIL", "FOTO", "MOTOR", "MÃE",
+        "PAI", "PIS", "PIX", "RENAVAM",
+        "RG", "TITULO", "CNPJ", "FUNCIONARIOS",
+        "BENEFICIOS", "BIOMETRIA", "VACINAS"
+    ]
+    
+    for i in range(0, len(buttons), 2):
+        if i + 1 < len(buttons):
+            markup.add(buttons[i], buttons[i+1])
+        else:
+            markup.add(buttons[i])
+    
+    markup.add("<< Voltar")
+    
+    bot.send_message(message.chat.id, 
+        "👁️‍🗨️ **Hórus Search**\n\nEscolha o módulo de busca abaixo:",
+        reply_markup=markup,
+        parse_mode='Markdown'
+    )
+
+@bot.message_handler(func=lambda message: True)
+def handle_message(message):
+    text = message.text.strip()
+    
+    if text == "<< Voltar":
+        start(message)
+        return
+    
+    bot.reply_to(message, f"🔍 **Busca por {text}**\n\nHórus está processando sua solicitação...\n\nEnvie os dados necessários.")
+
+print("🚀 Hórus Search Bot iniciado!")
+bot.infinity_polling()
